@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>org.example</groupId>
+        <artifactId>carshering-parent</artifactId>
+        <version>0.0.1-SNAPSHOT</version>
+        <relativePath>../pom.xml</relativePath>
+    </parent>
+
+    <artifactId>bff-facade</artifactId>
+    <packaging>jar</packaging>
+    <name>bff-facade</name>
+    <description>BFF Facade: cross-context aggregation (car + isFavorite, contract + car + client).
+        CarFacade and ContractResponseFacade live here — the only place that may touch multiple bounded contexts.</description>
+
+    <dependencies>
+        <!-- Shared primitives: CarId, ClientId, Money -->
+        <dependency>
+            <groupId>org.example</groupId>
+            <artifactId>shared-kernel</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+
+        <!-- CarApplicationService, CarFacade's port FavoriteCheckPort, CarApiMapper, CarDetailResponse -->
+        <dependency>
+            <groupId>org.example</groupId>
+            <artifactId>core-car</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+
+        <!-- ContractApplicationService, ContractDto, ContractResponse -->
+        <dependency>
+            <groupId>org.example</groupId>
+            <artifactId>core-rental</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+
+        <!-- ClientApplicationService, ClientDto -->
+        <dependency>
+            <groupId>org.example</groupId>
+            <artifactId>core-user</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+
+        <!-- FavoriteApplicationService, FavoriteDto -->
+        <dependency>
+            <groupId>org.example</groupId>
+            <artifactId>core-favorites</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-web</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-security</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+            <optional>true</optional>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <configuration>
+                    <annotationProcessorPaths>
+                        <path>
+                            <groupId>org.projectlombok</groupId>
+                            <artifactId>lombok</artifactId>
+                        </path>
+                    </annotationProcessorPaths>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+</project>

@@ -1,195 +1,89 @@
-# Car Sharing Backend
+# Документация: Система каршеринга
 
-<div align="center">
-
-**Backend-сервис информационной системы каршеринга (REST API)**
-
-Проект предназначен для управления пользователями, автопарком и процессом аренды автомобиля: от просмотра доступных авто до оформления и завершения договора.
-
-</div>
+Дипломный проект. Архитектура — многослойная, модульная, на основе DDD.
 
 ---
 
-## Содержание
-- [Ключевые особенности](#ключевые-особенности)
-- [Архитектура и диаграммы](#архитектура-и-диаграммы)
-- [Технологический стек](#технологический-стек)
-- [Структура репозитория](#структура-репозитория)
-- [Быстрый старт](#быстрый-старт)
-- [Локальная разработка (Docker)](#локальная-разработка-docker)
-- [Дорожная карта](#дорожная-карта)
-- [Документация](#документация)
+## Навигация
 
----
+### Архитектура
+| Документ | Описание |
+|----------|----------|
+| [01. Обзор системы](architecture/01-overview.md) | Диаграмма всех слоёв и модулей |
+| [02. Модули](architecture/02-modules.md) | Сводное описание всех модулей |
+| [03. Коммуникация](architecture/03-communication.md) | Sync REST и Async Kafka — правила общения |
+| [04. Логическая модель данных](architecture/04-data-model.md) | Концептуальная модель сущностей |
+| [05. Микросервисная декомпозиция](architecture/05-microservices.md) | Разбивка каждого модуля на отдельный сервис: порты, схемы БД, env, Dockerfile |
+| [06. Процедура запуска](architecture/06-startup-guide.md) | Пошаговый запуск системы (Tier 0→4), smoke-тест, типичные ошибки |
 
-## Ключевые особенности
+### Модули
 
-- REST API для клиентских приложений и административных функций.
-- Аутентификация и авторизация (Spring Security, JWT).
-- Управление пользователями и подтверждение учетной записи по email.
-- Каталог автомобилей с фильтрацией и выдачей детальной информации.
-- Договор аренды (создание, статусы, сопровождение процесса).
-- «Избранное» для пользователей.
-- Миграции схемы БД (Flyway).
-- Интеграции:
-  - почта (Spring Mail, Mailpit для dev);
-  - объектное хранилище для файлов (MinIO — опционально).
+**Core-сервисы (бизнес-логика):**
+| Модуль | Документ |
+|--------|----------|
+| auth-service | [auth-service.md](modules/auth-service.md) |
+| core-user | [core-user.md](modules/core-user.md) |
+| core-car | [core-car.md](modules/core-car.md) |
+| core-rental | [core-rental.md](modules/core-rental.md) |
+| core-favorites | [core-favorites.md](modules/core-favorites.md) |
+| core-payment | [core-payment.md](modules/core-payment.md) |
 
----
+**Канальные адаптеры (ch-*):**
+| Модуль | Документ |
+|--------|----------|
+| ch-user-adapter | [ch-user-adapter.md](modules/ch-user-adapter.md) |
+| ch-car-adapter | [ch-car-adapter.md](modules/ch-car-adapter.md) |
+| ch-rental-adapter | [ch-rental-adapter.md](modules/ch-rental-adapter.md) |
+| ch-favorites-adapter | [ch-favorites-adapter.md](modules/ch-favorites-adapter.md) |
 
-## Архитектура и диаграммы
+**Интеграционные адаптеры (it-*):**
+| Модуль | Документ |
+|--------|----------|
+| it-user-rental-adapter | [it-user-rental-adapter.md](modules/it-user-rental-adapter.md) |
+| it-rental-payment-adapter | [it-rental-payment-adapter.md](modules/it-rental-payment-adapter.md) |
 
-Диаграммы являются частью проектной документации и лежат в папке `diagrams/`.
+**BFF:**
+| Модуль | Документ |
+|--------|----------|
+| bff-facade | [bff-facade.md](modules/bff-facade.md) |
 
-### Компонентная архитектура
+### Контракты
+| Документ | Описание |
+|----------|----------|
+| [Каталог Kafka-событий](contracts/events/catalog.md) | Все топики и события |
+| [Техническая БД адаптеров](contracts/adapters/tech-catalog.md) | HTTP-вызовы ch-* и it-*, Kafka consumer map, схемы конвертов |
+| [REST: core-user](contracts/rest/core-user.yaml) | OpenAPI спецификация |
+| [REST: core-car](contracts/rest/core-car.yaml) | OpenAPI спецификация |
+| [REST: core-rental](contracts/rest/core-rental.yaml) | OpenAPI спецификация |
+| [REST: core-favorites](contracts/rest/core-favorites.yaml) | OpenAPI спецификация |
+| [REST: core-payment](contracts/rest/core-payment.yaml) | OpenAPI спецификация |
+| [REST: bff-facade](contracts/rest/bff-facade.yaml) | OpenAPI спецификация |
 
-![Component diagram](diagrams/component/component_diagram.png)
+### ERD
+| Документ | Описание |
+|----------|----------|
+| [ERD: core-user](erd/core-user-erd.md) | Модель данных Identity |
+| [ERD: core-car](erd/core-car-erd.md) | Модель данных Fleet |
+| [ERD: core-rental](erd/core-rental-erd.md) | Модель данных Rental |
+| [ERD: core-favorites](erd/core-favorites-erd.md) | Модель данных Favorites |
+| [ERD: core-payment](erd/core-payment-erd.md) | Модель данных Payment |
 
-### Диаграмма развертывания
-
-![Deployment diagram](diagrams/deployment/deployment_diagram.png)
-
-### Диаграмма классов
-
-![Class diagram](diagrams/class/class_diagram.png)
-
-### Диаграмма активности (бизнес‑процесс аренды)
-
-![Activity diagram](diagrams/activity/activity_diagram.png)
-
-### Диаграммы последовательностей (ключевые сценарии)
-
-Регистрация и подтверждение email:
-
-![Sequence - registration](diagrams/sequence/01_registration_email_verification.png)
-
-Аутентификация:
-
-![Sequence - authentication](diagrams/sequence/02_authentication_login.png)
-
-Просмотр доступных автомобилей:
-
-![Sequence - browse cars](diagrams/sequence/03_browse_available_cars.png)
-
-Создание договора аренды:
-
-![Sequence - create contract](diagrams/sequence/04_create_rental_contract.png)
-
-Получение деталей автомобиля:
-
-![Sequence - car details](diagrams/sequence/05_get_car_details.png)
-
-Добавление/удаление из «Избранного»:
-
-![Sequence - favorites](diagrams/sequence/06_add_remove_favorite.png)
-
-Обновление токена:
-
-![Sequence - token refresh](diagrams/sequence/07_token_refresh.png)
-
-Дополнительно:
-- исходники диаграмм (PlantUML) и правила оформления: `diagrams/README_DIAGRAMS.md`
-- контроль соответствия UML: `diagrams/UML_COMPLIANCE_CHECK.md`
-- журнал изменений диаграмм: `diagrams/CHANGELOG_DIAGRAMS.md`
+### Глоссарий
+[glossary.md](glossary.md) — Ubiquitous Language, аббревиатуры, термины домена
 
 ---
 
 ## Технологический стек
 
-- Язык: Java 21
-- Фреймворк: Spring Boot 3.5.x
-- Web/API: Spring Web (REST)
-- Безопасность: Spring Security, JWT (jjwt)
-- Данные: Spring Data JPA, Hibernate
-- База данных: PostgreSQL
-- Миграции: Flyway
-- Документация API: springdoc-openapi (Swagger UI)
-- Тестирование: JUnit 5, Spring Boot Test, Testcontainers, JaCoCo
-- Инфраструктура: Docker, Docker Compose
-- Интеграции: Spring Mail (dev: Mailpit), MinIO (опционально)
-
----
-
-## Структура репозитория
-
-```
-backend/
-  diagrams/                    # UML и проектная документация (png/puml/pdf)
-  src/
-    main/
-      java/                    # исходный код
-      resources/               # application.yaml, миграции Flyway
-    test/
-      java/                    # тесты
-      resources/               # тестовые настройки/миграции
-  docker-compose.yaml          # PostgreSQL (по умолчанию порт 5433)
-  docker-compose.dev.yml       # dev‑сервисы (Mailpit)
-  docker-compose_miniIo.yml    # опционально MinIO
-  pom.xml
-  mvnw, mvnw.cmd
-  README.md
-```
-
----
-
-## Быстрый старт
-
-Требования:
-- JDK 21
-- Docker и Docker Compose
-
-1) Поднять инфраструктуру (PostgreSQL + dev‑сервисы при необходимости):
-
-```bash
-# PostgreSQL
-docker-compose -f docker-compose.yaml up -d
-
-# Mailpit (dev)
-docker-compose -f docker-compose.dev.yml up -d
-```
-
-2) Собрать и запустить приложение:
-
-```bash
-./mvnw clean package
-./mvnw spring-boot:run
-```
-
-3) Проверить доступность:
-- Swagger UI (если включен): `http://localhost:8080/swagger-ui/index.html`
-
-Примечание: конечный порт и базовый путь зависят от значений в `src/main/resources/application.yaml`.
-
----
-
-## Локальная разработка (Docker)
-
-Окружение разработки разделено на несколько compose‑файлов:
-- `docker-compose.yaml` — база данных PostgreSQL (порт 5433 наружу)
-- `docker-compose.dev.yml` — Mailpit для перехвата писем (UI: http://localhost:8025)
-- `docker-compose_miniIo.yml` — MinIO (если требуется хранение файлов)
-
-Рекомендуемый подход:
-- держать инфраструктуру в Docker;
-- запускать приложение из IDE (для удобства отладки).
-
----
-
-## Дорожная карта
-
-- [x] Базовая реализация домена: пользователи/авто/договор/избранное.
-- [x] Инфраструктура разработки: Docker Compose, миграции Flyway.
-- [x] Набор UML‑диаграмм для ключевых сценариев и архитектуры.
-- [ ] Стабилизация контрактов API и унификация ошибок (единый формат ответов).
-- [ ] Расширение административного функционала (управление справочниками, модерация данных).
-- [ ] Расширение медиа‑подсистемы и интеграции с MinIO (файлы и изображения).
-- [ ] Усиление наблюдаемости: метрики/логи/трейсинг, эксплуатационные профили.
-- [ ] Повышение покрытия тестами ключевой бизнес‑логики, стабилизация интеграционных тестов.
-
----
-
-## Документация
-
-- UML и правила оформления: `diagrams/README_DIAGRAMS.md`
-- Миграции БД: `src/main/resources/db/migration/`
-- Конфигурация: `src/main/resources/application.yaml`
+| Компонент | Технология |
+|-----------|-----------|
+| Backend | Spring Boot 3.5.6, Java 21 |
+| Сборка | Maven (multi-module) |
+| БД | PostgreSQL + Flyway migrations |
+| Хранилище файлов | MinIO (S3-compatible) |
+| Async-шина | Apache Kafka |
+| Auth | JWT (собственный auth-service) |
+| Маппинг | MapStruct |
+| API Docs | SpringDoc OpenAPI (Swagger UI) |
+| Email | SMTP (Mailpit для dev) |
+| Тесты | JUnit 5 + Testcontainers |

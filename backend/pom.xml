@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+	<modelVersion>4.0.0</modelVersion>
+	<parent>
+		<groupId>org.springframework.boot</groupId>
+		<artifactId>spring-boot-starter-parent</artifactId>
+		<version>3.5.6</version>
+		<relativePath/>
+	</parent>
+
+	<groupId>org.example</groupId>
+	<artifactId>carshering-parent</artifactId>
+	<version>0.0.1-SNAPSHOT</version>
+	<packaging>pom</packaging>
+	<name>carshering-parent</name>
+	<description>Carsharing diploma — multi-module parent POM</description>
+
+	<modules>
+		<module>shared-kernel</module>
+		<module>auth-service</module>
+		<module>core-user</module>
+		<module>core-car</module>
+		<module>core-rental</module>
+		<module>core-favorites</module>
+		<module>core-payment</module>
+		<!-- BFF Facade (E12): cross-context aggregation (car+isFavorite, contract+car+client) -->
+		<module>bff-facade</module>
+		<!-- Channel Adapters (E10): thin REST layers for each bounded context -->
+		<module>ch-user-adapter</module>
+		<module>ch-car-adapter</module>
+		<module>ch-rental-adapter</module>
+<!-- Integration Adapters (E11): ACL bridges between core bounded contexts -->
+		<module>it-user-rental-adapter</module>
+		<module>it-rental-payment-adapter</module>
+		<module>app</module>
+	</modules>
+
+	<properties>
+		<java.version>21</java.version>
+		<org.mapstruct.version>1.6.3</org.mapstruct.version>
+		<maven.surefire.plugin.version>3.5.4</maven.surefire.plugin.version>
+		<jacoco.maven.plugin.version>0.8.14</jacoco.maven.plugin.version>
+	</properties>
+</project>

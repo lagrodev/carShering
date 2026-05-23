@@ -1,0 +1,137 @@
+spring:
+    docker:
+      compose:
+        enabled: false
+
+    kafka:
+      bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+      producer:
+        key-serializer: org.apache.kafka.common.serialization.StringSerializer
+        value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+        properties:
+          spring.json.add.type.headers: false
+      consumer:
+        key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+        value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+        auto-offset-reset: earliest
+        properties:
+          spring.json.trusted.packages: "org.example.carshering.common.kafka.message"
+
+    datasource:
+        url: jdbc:postgresql://localhost:5433/car_rental
+        username: postgres
+        password: postgres
+        driver-class-name: org.postgresql.Driver
+
+    logging:
+        level:
+            org.flywaydb: DEBUG
+
+    jpa:
+        hibernate:
+            ddl-auto: validate
+        show-sql: true
+        properties:
+            hibernate:
+              default_schema: car_rental
+              format_sql: true
+
+    flyway:
+        enabled: true
+        baseline-on-migrate: false
+        validate-on-migrate: false
+        encoding: UTF-8
+        detect-encoding: true
+
+    data:
+      web:
+        cors:
+          allowed-origins: "http://localhost:5176"
+          allowed-methods: "*"
+          allowed-headers: "*"
+          allow-credentials: true
+
+        pageable:
+          default-page-size: 20
+          max-page-size: 100
+
+    mail:
+      host: localhost
+      port: 1025
+      username: ""
+      password: ""
+      properties:
+        mail:
+          smtp:
+            auth: false
+            starttls:
+              enable: false
+
+    servlet:
+      multipart:
+        max-file-size: 40MB
+        max-request-size: 40MB
+
+    # ── GitHub OAuth2 / OIDC ────────────────────────────────────────────────
+    # Register an OAuth App at: GitHub → Settings → Developer settings → OAuth Apps
+    # Authorization callback URL: http://localhost:8081/login/oauth2/code/github
+    security:
+      oauth2:
+        resourceserver:
+          jwt:
+            jwk-set-uri: http://localhost:8082/.well-known/jwks.json
+        client:
+          registration:
+            github:
+              client-id: ${GITHUB_CLIENT_ID:change-me}
+              client-secret: ${GITHUB_CLIENT_SECRET:change-me}
+              scope:
+                - read:user
+                - user:email
+              redirect-uri: "{baseUrl}/login/oauth2/code/{registrationId}"
+
+# ── Auth / JWT ────────────────────────────────────────────────────────────────
+# RSA keys: leave private-key / public-key blank for auto-generated dev keys.
+# In production set them to PKCS8 PEM content (single-line or multi-line with \n).
+#
+# Generate with:
+#   openssl genrsa -out private.pem 2048
+#   openssl pkcs8 -topk8 -inform PEM -outform PEM -nocrypt -in private.pem -out private_pkcs8.pem
+#   openssl rsa -in private.pem -pubout -out public.pem
+auth:
+  jwt:
+    issuer:           http://localhost:8081
+    audience:         carsharing-app
+    access-token-ttl: 15m
+    id-token-ttl:     1h
+    private-key:      ${AUTH_JWT_PRIVATE_KEY:}
+    public-key:       ${AUTH_JWT_PUBLIC_KEY:}
+
+# ── Legacy jwt.* kept for backwards-compat (no longer used for signing) ──────
+jwt:
+    secret: ${JWT_SECRET:unused-replaced-by-rsa}
+    lifetime: 15m
+
+frontend:
+  address: localhost
+  port: 5176
+
+minio:
+  url: http://localhost:9000
+  access-key: admin
+  secret-key: admin12345
+  bucket: car-photos
+
+server:
+    address: localhost
+    port: 8082
+
+debug: false
+
+integration:
+  auth-service:
+    base-url: http://localhost:8082
+  user-service:
+    base-url: http://localhost:8081/api/internal/clients
+  favorite-service:
+    base-url: http://localhost:8081/api/internal/favorites
